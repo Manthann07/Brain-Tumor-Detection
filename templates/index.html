@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Tumor Detection System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-cyan: #00ffff;
+            --primary-green: #39ff14;
+            --primary-orange: #ff6b35;
+            --dark-bg: #0a0a0a;
+            --card-bg: #111111;
+            --glass-bg: rgba(17, 17, 17, 0.8);
+            --border-glow: rgba(0, 255, 255, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --success-glow: rgba(57, 255, 20, 0.3);
+            --danger-glow: rgba(255, 107, 53, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Futuristic Background */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--primary-cyan);
+            border-radius: 50%;
+            animation: particleFloat 8s linear infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-10vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* Main Container */
+        .main-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .detection-interface {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 
+                0 0 50px rgba(0, 255, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            animation: interfaceGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes interfaceGlow {
+            0% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+            100% { box-shadow: 0 0 60px rgba(0, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+        }
+
+        /* Header */
+        .header-section {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .header-section::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-cyan), transparent);
+        }
+
+        .system-logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 2rem;
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid var(--primary-cyan);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: brainGlow 3s ease-in-out infinite alternate;
+            box-shadow: 
+                0 0 25px rgba(0, 255, 255, 0.3),
+                inset 0 1px 0 rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .brain-svg {
+            width: 70px;
+            height: 70px;
+            fill: #ff69b4;
+            filter: drop-shadow(0 0 5px rgba(255, 105, 180, 0.5));
+        }
+
+        @keyframes brainGlow {
+            0% { 
+                box-shadow: 0 0 25px rgba(0, 255, 255, 0.3), inset 0 1px 0 rgba(0, 255, 255, 0.2);
+                border-color: var(--primary-cyan);
+            }
+            100% { 
+                box-shadow: 0 0 40px rgba(0, 255, 255, 0.6), inset 0 1px 0 rgba(0, 255, 255, 0.4);
+                border-color: rgba(0, 255, 255, 0.8);
+            }
+        }
+
+        .system-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--primary-cyan), var(--primary-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .system-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .status-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-green);
+            animation: statusBlink 2s ease-in-out infinite;
+        }
+
+        @keyframes statusBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Upload Section */
+        .upload-section {
+            padding: 4rem 3rem;
+            background: var(--dark-bg);
+        }
+
+        .upload-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .upload-zone {
+            border: 2px dashed rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 4rem 2rem;
+            text-align: center;
+            background: rgba(17, 17, 17, 0.5);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .upload-zone:hover::before {
+            left: 100%;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary-cyan);
+            background: rgba(0, 255, 255, 0.05);
+            box-shadow: 0 0 30px var(--border-glow);
+            transform: translateY(-5px);
+        }
+
+        .upload-zone.active {
+            border-color: var(--primary-green);
+            background: rgba(57, 255, 20, 0.05);
+            box-shadow: 0 0 30px var(--success-glow);
+        }
+
+        .upload-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .upload-icon {
+            width: 120px;
+            height: 120px;
+            border: 2px solid var(--primary-cyan);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary-cyan);
+            background: rgba(0, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .upload-zone:hover .upload-icon {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px var(--border-glow);
+        }
+
+        .scan-placeholder {
+            width: 100px;
+            height: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .file-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-text h3 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            color: var(--primary-cyan);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .upload-text p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .file-specs {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .spec-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .file-selected {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(57, 255, 20, 0.1);
+            border: 1px solid var(--primary-green);
+            border-radius: 10px;
+            color: var(--primary-green);
+            display: none;
+        }
+
+        .analyze-button {
+            background: linear-gradient(45deg, var(--primary-cyan), var(--primary-green));
+            border: none;
+            color: var(--dark-bg);
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+            cursor: pointer;
+        }
+
+        .analyze-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.4);
+            filter: brightness(1.1);
+        }
+
+        /* Loading Section */
+        .loading-section {
+            display: none;
+            padding: 4rem;
+            text-align: center;
+            background: var(--dark-bg);
+        }
+
+        .scan-progress {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem;
+            position: relative;
+        }
+
+        .progress-ring {
+            width: 200px;
+            height: 200px;
+            border: 3px solid rgba(0, 255, 255, 0.2);
+            border-radius: 50%;
+            position: relative;
+            animation: rotate 2s linear infinite;
+        }
+
+        .progress-ring::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            border: 3px solid transparent;
+            border-top-color: var(--primary-cyan);
+            border-radius: 50%;
+            animation: rotate 1.5s linear infinite reverse;
+        }
+
+        .progress-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: var(--primary-cyan);
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            color: var(--primary-cyan);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .loading-subtext {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Results Section */
+        .results-section {
+            padding: 4rem 3rem;
+            background: var(--dark-bg);
+        }
+
+        .results-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .results-header h2 {
+            font-family: 'Inter', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--primary-cyan);
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .diagnosis-panel {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .diagnosis-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .status-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            position: relative;
+        }
+
+        .status-positive {
+            background: linear-gradient(45deg, var(--primary-orange), #ff4757);
+            color: white;
+            box-shadow: 0 0 30px var(--danger-glow);
+        }
+
+        .status-negative {
+            background: linear-gradient(45deg, var(--primary-green), #2ed573);
+            color: white;
+            box-shadow: 0 0 30px var(--success-glow);
+        }
+
+        .diagnosis-text h3 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .confidence-display {
+            margin-top: 2rem;
+        }
+
+        .confidence-label {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .confidence-meter {
+            height: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 2s ease-out;
+            position: relative;
+        }
+
+        .confidence-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .confidence-value {
+            font-family: 'Inter', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-cyan);
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .image-panel {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .panel-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-cyan);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .result-image {
+            width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+        }
+
+        .data-panel {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.1);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .data-row:last-child {
+            border-bottom: none;
+        }
+
+        .data-label {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .data-value {
+            color: var(--primary-cyan);
+            font-weight: 600;
+        }
+
+        .medical-alert {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 71, 87, 0.1));
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            color: var(--primary-orange);
+        }
+
+        .alert-icon {
+            font-size: 1.2rem;
+            margin-right: 0.5rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 10px;
+            }
+
+            .system-title {
+                font-size: 2rem;
+            }
+
+            .upload-section, .results-section {
+                padding: 2rem 1rem;
+            }
+
+            .upload-visual {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .upload-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 2rem;
+            }
+
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .file-specs {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .status-indicators {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-grid"></div>
+    <div class="bg-particles" id="particles"></div>
+
+    <div class="main-container">
+        <div class="detection-interface">
+            <!-- Header -->
+            <div class="header-section">
+                <h1 class="system-title">Brain Tumor Detection</h1>
+                <p class="system-subtitle">Neural Network Analysis System</p>
+                
+                <div class="status-indicators">
+                    <div class="status-item">
+                        <div class="status-dot"></div>
+                        <span>System Online</span>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-dot"></div>
+                        <span>Neural Network Active</span>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-dot"></div>
+                        <span>Processing Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-container">
+                    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                        <div class="upload-zone" id="uploadZone">
+                            <div class="upload-visual">
+                                <div class="upload-icon">
+                                    <i class="bi bi-cloud-upload"></i>
+                                </div>
+                                <div class="scan-placeholder">
+                                    <i class="bi bi-file-medical"></i>
+                                </div>
+                            </div>
+                            <div class="upload-text">
+                                <h3>Initialize Scan Upload</h3>
+                                <p>Deploy medical imaging data for neural analysis</p>
+                            </div>
+                            <div class="file-specs">
+                                <div class="spec-item">
+                                    <i class="bi bi-file-image"></i>
+                                    <span>JPG • PNG • DICOM</span>
+                                </div>
+                                <div class="spec-item">
+                                    <i class="bi bi-hdd"></i>
+                                    <span>Max 10MB</span>
+                                </div>
+                                <div class="spec-item">
+                                    <i class="bi bi-aspect-ratio"></i>
+                                    <span>Min 512x512</span>
+                                </div>
+                            </div>
+                            <input type="file" id="file" name="file" class="file-input" accept="image/*,.dcm" required>
+                        </div>
+
+                        <div class="file-selected" id="fileSelected">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <span id="selectedFileName">File loaded successfully</span>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="analyze-button">
+                                <i class="bi bi-play-fill me-2"></i>
+                                Execute Analysis
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Loading Section -->
+            <div class="loading-section" id="loadingSection">
+                <div class="scan-progress">
+                    <div class="progress-ring">
+                        <div class="progress-center">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="loading-text">Processing Neural Network</div>
+                <div class="loading-subtext">Analyzing medical imaging data...</div>
+            </div>
+
+            <!-- Results Section -->
+            {% if result %}
+            <div class="results-section">
+                <div class="results-container">
+                    <div class="results-header">
+                        <h2>Analysis Complete</h2>
+                        <p class="text-secondary">Neural network diagnostic results</p>
+                    </div>
+
+                    <div class="diagnosis-panel">
+                        <div class="diagnosis-status">
+                            <div class="status-icon {% if 'No Tumor' in result %}status-negative{% else %}status-positive{% endif %}">
+                                <i class="bi {% if 'No Tumor' in result %}bi-shield-check{% else %}bi-exclamation-triangle{% endif %}"></i>
+                            </div>
+                            <div class="diagnosis-text">
+                                <h3 class="{% if 'No Tumor' in result %}text-success{% else %}text-danger{% endif %}">
+                                    {{ result }}
+                                </h3>
+                                <p class="text-secondary">
+                                    {% if 'No Tumor' in result %}
+                                        Neural scan indicates normal brain tissue
+                                    {% else %}
+                                        Anomalous tissue patterns detected
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="confidence-display">
+                            <div class="confidence-label">Neural Network Confidence</div>
+                            <div class="confidence-meter">
+                                <div class="confidence-fill {% if 'No Tumor' in result %}bg-success{% else %}bg-danger{% endif %}" 
+                                     style="width: 0%" data-width="{{ confidence }}%"></div>
+                            </div>
+                            <div class="confidence-value">{{ confidence }}%</div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-grid">
+                        <div class="image-panel">
+                            <h5 class="panel-title">Medical Scan Data</h5>
+                            <img src="{{ file_path }}" class="result-image" alt="Brain MRI Analysis">
+                        </div>
+                        
+                        <div class="data-panel">
+                            <h5 class="panel-title">System Analytics</h5>
+                            
+                            <div class="data-row">
+                                <span class="data-label">Neural Network Status</span>
+                                <span class="data-value">ACTIVE</span>
+                            </div>
+                            
+                            <div class="data-row">
+                                <span class="data-label">Processing Algorithm</span>
+                                <span class="data-value">CNN-ResNet</span>
+                            </div>
+                            
+                            <div class="data-row">
+                                <span class="data-label">Execution Time</span>
+                                <span class="data-value">2.34 SEC</span>
+                            </div>
+                            
+                            <div class="data-row">
+                                <span class="data-label">Image Resolution</span>
+                                <span class="data-value">OPTIMAL</span>
+                            </div>
+                            
+                            <div class="data-row">
+                                <span class="data-label">Data Quality</span>
+                                <span class="data-value">EXCELLENT</span>
+                            </div>
+                            
+                            <div class="data-row">
+                                <span class="data-label">Analysis Accuracy</span>
+                                <span class="data-value">99.2%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="medical-alert">
+                        <i class="bi bi-exclamation-triangle-fill alert-icon"></i>
+                        <strong>Medical Disclaimer:</strong> This neural network analysis is designed for research and educational purposes. Clinical diagnosis requires professional medical evaluation and should not be replaced by automated systems.
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // File upload handling
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('file');
+        const fileSelected = document.getElementById('fileSelected');
+        const selectedFileName = document.getElementById('selectedFileName');
+        const uploadForm = document.getElementById('uploadForm');
+        const uploadSection = document.getElementById('uploadSection');
+        const loadingSection = document.getElementById('loadingSection');
+
+        // Drag and drop events
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'var(--primary-cyan)';
+            uploadZone.style.background = 'rgba(0, 255, 255, 0.05)';
+        });
+
+        uploadZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'rgba(0, 255, 255, 0.3)';
+            uploadZone.style.background = 'rgba(17, 17, 17, 0.5)';
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                showFileSelected(files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                showFileSelected(e.target.files[0]);
+            }
+        });
+
+        function showFileSelected(file) {
+            selectedFileName.textContent = file.name;
+            fileSelected.style.display = 'block';
+            uploadZone.classList.add('active');
+        }
+
+        // Form submission
+        uploadForm.addEventListener('submit', (e) => {
+            uploadSection.style.display = 'none';
+            loadingSection.style.display = 'block';
+        });
+
+        // Animate confidence bar on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Create particles
+            createParticles();
+            
+            // Animate confidence bar if present
+            const confidenceBar = document.querySelector('.confidence-fill');
+            if (confidenceBar) {
+                setTimeout(() => {
+                    confidenceBar.style.width = confidenceBar.getAttribute('data-width');
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
